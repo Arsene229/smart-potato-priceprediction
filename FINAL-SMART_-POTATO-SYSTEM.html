@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ejo Hazaza — Smart Potato Price Prediction System | Musanze District</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --bg:#14110D; --bg2:#1B1712; --bg3:#221C15; --bg4:#2A2217;
+  --line: rgba(244,239,228,.09); --line-2: rgba(244,239,228,.15);
+  --gold:#D89B3C; --gold-soft:#F0C170; --gold-dim:#8A662E;
+  --green:#5BAE72; --green-soft:#8FD2A1; --green-bg: rgba(91,174,114,.14);
+  --rust:#C1523F; --rust-soft:#E08672; --rust-bg: rgba(193,82,63,.15);
+  --ink:#F4EFE4; --muted:#A69B85; --muted2:#7d735c;
+  --font-d:'Sora',sans-serif; --font-b:'Inter',sans-serif; --font-m:'IBM Plex Mono',monospace;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--font-b);
+  min-height:100vh; -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{font-family:var(--font-d); margin:0;}
+::selection{background:var(--gold); color:#221a0a;}
+a{color:inherit;}
+.mono{font-family:var(--font-m);}
+button{font-family:var(--font-b); cursor:pointer;}
+::-webkit-scrollbar{width:9px;height:9px;} ::-webkit-scrollbar-thumb{background:#3a3122;border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+
+/* ============ AUTH ============ */
+#authScreen{min-height:100vh; display:flex;}
+.auth-left{
+  flex:1.05; position:relative; overflow:hidden;
+  background:radial-gradient(ellipse at 30% 0%, #241c11 0%, #14110D 55%), var(--bg);
+  display:flex; flex-direction:column; justify-content:space-between; padding:48px 56px;
+}
+.auth-left .topline{display:flex; align-items:center; gap:10px; position:relative; z-index:3;}
+.brandmark{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--gold),#a9652b);display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 6px 18px rgba(216,155,60,.25);flex-shrink:0;}
+.brandname{font-family:var(--font-d);font-weight:700;font-size:15.5px;letter-spacing:.01em;}
+.brandname small{display:block;font-family:var(--font-b);font-weight:500;font-size:10.5px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-top:1px;}
+.auth-left .hero{position:relative; z-index:3; max-width:460px;}
+.auth-left .hero h1{font-size:38px; line-height:1.14; font-weight:700; letter-spacing:-.01em; margin-bottom:14px;}
+.auth-left .hero h1 em{font-style:normal; color:var(--gold-soft);}
+.auth-left .hero p{color:var(--muted); font-size:14px; line-height:1.6; margin-bottom:26px;}
+.hero-feats{display:flex; flex-direction:column; gap:11px;}
+.hero-feats div{display:flex; gap:10px; align-items:flex-start; font-size:12.8px; color:#d9d2c1;}
+.hero-feats span.dot{width:18px;height:18px;border-radius:5px;background:rgba(216,155,60,.16);color:var(--gold-soft);display:flex;align-items:center;justify-content:center;font-size:10.5px;flex-shrink:0;margin-top:1px;}
+.auth-left .foot{position:relative; z-index:3; font-size:11px; color:var(--muted2); display:flex; align-items:center; gap:7px;}
+.auth-left .foot .pin{color:var(--gold-soft);}
+.volcano-wrap{position:absolute; left:0; right:0; bottom:0; height:280px; z-index:1; opacity:.95;}
+.volcano-wrap svg{width:100%; height:100%; display:block;}
+.spark-line{stroke-dasharray:900; stroke-dashoffset:900; animation: draw 2.6s ease forwards .3s;}
+@keyframes draw{to{stroke-dashoffset:0;}}
+.pulse-dot{animation: pulse 2.2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1; r:4;} 50%{opacity:.4; r:6.5;}}
+@media (prefers-reduced-motion: reduce){.spark-line{animation:none; stroke-dashoffset:0;} .pulse-dot{animation:none;}}
+
+.auth-right{width:472px; flex-shrink:0; background:var(--bg2); display:flex; align-items:center; justify-content:center; padding:36px; border-left:1px solid var(--line);}
+.auth-card{width:100%; max-width:372px;}
+.auth-tabs{display:flex; gap:4px; background:var(--bg3); padding:4px; border-radius:10px; margin-bottom:26px;}
+.auth-tabs button{flex:1; background:transparent; border:none; color:var(--muted); padding:9px 0; border-radius:7px; font-size:12.8px; font-weight:600; letter-spacing:.01em; transition:.15s;}
+.auth-tabs button.active{background:var(--gold); color:#241a08;}
+.auth-card h2{font-size:21px; margin-bottom:4px;}
+.auth-card p.sub{color:var(--muted); font-size:12.5px; margin:0 0 22px;}
+.field{margin-bottom:15px;}
+.field label{display:block; font-size:11.5px; font-weight:600; color:#cfc6ae; margin-bottom:6px; letter-spacing:.01em;}
+.field-input{position:relative;}
+.field input, .field select{
+  width:100%; background:var(--bg3); border:1px solid var(--line-2); color:var(--ink);
+  padding:10px 12px; border-radius:8px; font-size:13px; font-family:var(--font-b); outline:none; transition:.15s;
+}
+.field input:focus, .field select:focus{border-color:var(--gold-dim); box-shadow:0 0 0 3px rgba(216,155,60,.12);}
+.field input::placeholder{color:var(--muted2);}
+.pw-toggle{position:absolute; right:11px; top:50%; transform:translateY(-50%); font-size:11px; color:var(--gold-soft); font-weight:600; background:none; border:none; padding:0;}
+.role-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.role-chip{
+  border:1px solid var(--line-2); background:var(--bg3); border-radius:8px; padding:9px 10px;
+  font-size:11.6px; color:var(--muted); text-align:left; display:flex; align-items:center; gap:7px; transition:.15s;
+}
+.role-chip:hover{border-color:var(--gold-dim);}
+.role-chip.sel{border-color:var(--gold); background:rgba(216,155,60,.1); color:var(--ink); font-weight:600;}
+.role-chip .ic{font-size:14px;}
+.btn-primary{
+  width:100%; background:linear-gradient(135deg,var(--gold-soft),var(--gold)); color:#241a08; border:none;
+  padding:12px; border-radius:9px; font-size:13.6px; font-weight:700; margin-top:6px; letter-spacing:.01em;
+  box-shadow:0 8px 20px rgba(216,155,60,.18); transition:.15s;
+}
+.btn-primary:hover{filter:brightness(1.05); transform:translateY(-1px);}
+.auth-alt{text-align:center; font-size:12px; color:var(--muted); margin-top:16px;}
+.auth-alt a{color:var(--gold-soft); font-weight:600; text-decoration:none; cursor:pointer;}
+.demo-strip{margin-top:20px; border-top:1px dashed var(--line-2); padding-top:16px;}
+.demo-strip p{font-size:10.8px; color:var(--muted2); text-transform:uppercase; letter-spacing:.06em; margin:0 0 9px; font-weight:600;}
+.demo-btns{display:flex; flex-wrap:wrap; gap:6px;}
+.demo-btns button{background:var(--bg3); border:1px solid var(--line-2); color:#cfc6ae; font-size:10.8px; padding:6px 9px; border-radius:20px; font-weight:500;}
+.demo-btns button:hover{border-color:var(--gold-dim); color:var(--gold-soft);}
+.guest-link{display:block; text-align:center; font-size:11.5px; color:var(--muted2); margin-top:14px; cursor:pointer;}
+.guest-link:hover{color:var(--gold-soft);}
+.err-msg{background:var(--rust-bg); border:1px solid rgba(193,82,63,.4); color:var(--rust-soft); font-size:11.8px; padding:9px 11px; border-radius:8px; margin-bottom:14px; display:none; gap:7px; align-items:flex-start;}
+.err-msg.show{display:flex;}
+.err-msg .ic{flex-shrink:0; margin-top:1px;}
+
+/* ============ SMART AUTH ADD-ONS ============ */
+.auth-security-badge{display:none;}
+.field.invalid input{border-color:var(--rust-soft); box-shadow:0 0 0 3px rgba(193,82,63,.12);}
+.field.valid input{border-color:var(--green-soft);}
+.field-hint{display:flex; justify-content:space-between; align-items:center; margin-top:5px; font-size:10.6px; color:var(--muted2);}
+.field-hint .charcount.over{color:var(--rust-soft); font-weight:700;}
+.shake{animation: shakeField .38s;}
+@keyframes shakeField{10%,90%{transform:translateX(-1px);}20%,80%{transform:translateX(2px);}30%,50%,70%{transform:translateX(-4px);}40%,60%{transform:translateX(4px);}}
+.pw-strength{margin-top:8px;}
+.pw-strength-bar{display:flex; gap:4px; height:4px; margin-bottom:5px;}
+.pw-strength-bar i{flex:1; border-radius:3px; background:var(--line-2); transition:.2s;}
+.pw-strength-label{font-size:10.6px; color:var(--muted2); font-weight:600; letter-spacing:.01em;}
+.pw-strength.weak .pw-strength-bar i:nth-child(1){background:var(--rust-soft);}
+.pw-strength.weak .pw-strength-label{color:var(--rust-soft);}
+.pw-strength.medium .pw-strength-bar i:nth-child(1),.pw-strength.medium .pw-strength-bar i:nth-child(2){background:var(--gold-soft);}
+.pw-strength.medium .pw-strength-label{color:var(--gold-soft);}
+.pw-strength.strong .pw-strength-bar i{background:var(--green-soft);}
+.pw-strength.strong .pw-strength-label{color:var(--green-soft);}
+.pw-strength.toolong .pw-strength-bar i{background:var(--rust-soft);}
+.pw-strength.toolong .pw-strength-label{color:var(--rust-soft);}
+.pw-rules{list-style:none; margin:8px 0 0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:4px 8px;}
+.pw-rules li{font-size:10.4px; color:var(--muted2); display:flex; align-items:center; gap:5px; transition:.15s;}
+.pw-rules li .chk{width:12px;height:12px;border-radius:50%;border:1.4px solid var(--line-2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:8px;line-height:1;}
+.pw-rules li.ok{color:#cfc6ae;}
+.pw-rules li.ok .chk{background:var(--green-soft);border-color:var(--green-soft);color:#173119;}
+.pw-rules li.bad .chk{background:var(--rust-soft);border-color:var(--rust-soft);color:#3a1410;}
+.auth-db-note{display:flex; align-items:center; gap:7px; font-size:10.3px; color:var(--muted2); margin-top:18px; padding-top:14px; border-top:1px dashed var(--line-2);}
+.auth-db-note .dbdot{width:6px;height:6px;border-radius:50%;background:var(--green-soft);box-shadow:0 0 0 3px rgba(91,174,114,.15);flex-shrink:0;}
+
+/* ============ ADMIN: USER MANAGEMENT ============ */
+button.small.danger{background:var(--rust-bg); color:var(--rust-soft); border:1px solid rgba(193,82,63,.4);}
+button.small.danger:disabled{opacity:.4; cursor:not-allowed;}
+button.small.ghost2{background:var(--bg4); color:var(--gold-soft); border:1px solid var(--line-2);}
+.tag.custom{background:rgba(216,155,60,.15); color:var(--gold-soft);}
+.tag.default{background:var(--bg4); color:var(--muted2);}
+.modal-overlay{display:none; position:fixed; inset:0; background:rgba(10,8,5,.62); backdrop-filter:blur(2px); z-index:200; align-items:center; justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal-box{width:100%; max-width:400px; background:var(--bg2); border:1px solid var(--line-2); border-radius:14px; padding:24px; box-shadow:0 30px 70px rgba(0,0,0,.5);}
+.modal-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:2px;}
+.modal-head h3{font-size:17px;}
+.modal-x{background:transparent; border:none; color:var(--muted); font-size:15px; padding:2px 6px; border-radius:6px;}
+.modal-x:hover{background:var(--bg3); color:var(--ink);}
+
+/* ============ GUEST PUBLIC SNAPSHOT ============ */
+#guestScreen{display:none; min-height:100vh; background:var(--bg);}
+.gtop{display:flex; align-items:center; justify-content:space-between; padding:18px 34px; border-bottom:1px solid var(--line); background:var(--bg2);}
+.gtop .topline{display:flex; align-items:center; gap:10px;}
+.gtop-actions{display:flex; gap:10px;}
+.btn-ghost{background:transparent; border:1px solid var(--line-2); color:var(--ink); padding:9px 16px; border-radius:8px; font-size:12.5px; font-weight:600;}
+.btn-ghost:hover{border-color:var(--gold-dim);}
+.report-btn{width:auto; padding:9px 14px; font-size:11.8px; white-space:nowrap; display:flex; align-items:center; gap:6px;}
+.report-btn:disabled{opacity:.55; cursor:wait;}
+.gwrap{max-width:1120px; margin:0 auto; padding:34px;}
+.gbanner{background:linear-gradient(135deg, rgba(216,155,60,.14), rgba(91,174,114,.08)); border:1px solid var(--line-2); border-radius:14px; padding:22px 26px; margin-bottom:26px; display:flex; align-items:center; justify-content:space-between; gap:20px;}
+.gbanner h3{font-size:16px; margin-bottom:4px;}
+.gbanner p{font-size:12.5px; color:var(--muted); margin:0; max-width:520px;}
+
+/* ============ SHARED APP CHROME ============ */
+#appShell{display:none; min-height:100vh;}
+.app{display:flex; min-height:100vh;}
+.sidebar{width:246px; flex-shrink:0; background:var(--bg2); border-right:1px solid var(--line); display:flex; flex-direction:column; padding:20px 0;}
+.brand-block{padding:0 18px 18px; border-bottom:1px solid var(--line); margin-bottom:12px; display:flex; gap:10px; align-items:center;}
+.brand-block h1{font-size:13.5px; line-height:1.3;}
+.brand-block p{font-size:10.3px; color:var(--muted2); margin:2px 0 0;}
+nav.mainnav{flex:1; padding:0 10px;}
+nav.mainnav .grp-label{font-size:9.8px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted2); padding:14px 10px 6px; font-weight:600;}
+nav.mainnav a{display:flex; align-items:center; gap:10px; padding:9.5px 12px; color:#c9c0a9; text-decoration:none; font-size:12.8px; border-radius:8px; cursor:pointer; margin-bottom:2px; transition:.12s;}
+nav.mainnav a:hover{background:var(--bg3); color:var(--ink);}
+nav.mainnav a.active{background:rgba(216,155,60,.14); color:var(--gold-soft); font-weight:600;}
+nav.mainnav .icon{width:16px; text-align:center; font-size:13.5px;}
+.sidebar-foot{padding:14px 18px 0; margin-top:10px; border-top:1px solid var(--line); font-size:10px; color:var(--muted2); line-height:1.6;}
+
+.main{flex:1; min-width:0; display:flex; flex-direction:column;}
+header.topbar{background:var(--bg2); border-bottom:1px solid var(--line); padding:13px 26px; display:flex; align-items:center; justify-content:space-between; gap:20px;}
+.tb-left h2{font-size:17px;}
+.tb-left .sub{font-size:11.5px; color:var(--muted); margin-top:1px;}
+.tb-datetime{display:flex; align-items:center; gap:6px; margin-top:6px; font-family:var(--font-m); font-size:11px; color:var(--gold-soft); background:rgba(216,155,60,.1); border:1px solid rgba(216,155,60,.22); padding:4px 10px; border-radius:20px; width:fit-content;}
+.tb-datetime .dt-sep{color:var(--muted2);}
+.tb-datetime .dt-icon{font-size:10.5px;}
+.tb-right{display:flex; align-items:center; gap:14px;}
+.searchbox{position:relative;}
+.searchbox input{background:var(--bg3); border:1px solid var(--line-2); color:var(--ink); padding:8px 12px 8px 30px; border-radius:8px; font-size:12px; width:190px;}
+.searchbox .si{position:absolute; left:10px; top:50%; transform:translateY(-50%); font-size:12px; color:var(--muted2);}
+.bell-wrap{position:relative;}
+.bell-btn{background:var(--bg3); border:1px solid var(--line-2); width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:15px; position:relative;}
+.bell-dot{position:absolute; top:6px; right:6px; width:7px; height:7px; border-radius:50%; background:var(--rust); border:1.5px solid var(--bg2); transition:.15s;}
+.bell-dot.hide{display:none;}
+.bell-menu{display:none; position:absolute; right:0; top:42px; width:300px; background:var(--bg3); border:1px solid var(--line-2); border-radius:11px; box-shadow:0 18px 40px rgba(0,0,0,.4); z-index:50; overflow:hidden;}
+.bell-menu.show{display:block;}
+.bell-menu .bm-head{padding:12px 14px; font-size:12px; font-weight:700; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between;}
+.bell-menu .bm-head a{font-size:10.5px; font-weight:600; color:var(--gold-soft); cursor:pointer;}
+.bm-list{max-height:280px; overflow-y:auto;}
+.bm-empty{padding:20px 14px; text-align:center; font-size:11.5px; color:var(--muted2);}
+.bm-item{padding:10px 14px; border-bottom:1px solid var(--line); font-size:11.6px; display:flex; gap:9px;}
+.bm-item:last-child{border:none;}
+.bm-item .ic{font-size:13px;}
+.bm-item .t{color:var(--muted); font-size:10.3px; margin-top:2px;}
+.user-menu-wrap{position:relative;}
+.user-chip{display:flex; align-items:center; gap:8px; cursor:pointer; background:var(--bg3); border:1px solid var(--line-2); padding:5px 10px 5px 5px; border-radius:20px;}
+.av{width:27px; height:27px; border-radius:50%; background:linear-gradient(135deg,var(--gold-soft),var(--gold)); color:#241a08; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:11px;}
+.user-chip .un{font-size:11.8px; font-weight:600;}
+.user-chip .ur{font-size:9.8px; color:var(--muted2);}
+.user-menu{display:none; position:absolute; right:0; top:44px; width:190px; background:var(--bg3); border:1px solid var(--line-2); border-radius:10px; box-shadow:0 18px 40px rgba(0,0,0,.4); z-index:50; overflow:hidden;}
+.user-menu.show{display:block;}
+.user-menu a{display:block; padding:10px 14px; font-size:12px; color:var(--ink); text-decoration:none;}
+.user-menu a:hover{background:var(--bg4);}
+.user-menu a.danger{color:var(--rust-soft);}
+
+.content{padding:24px 26px 60px; flex:1;}
+.view{display:none;} .view.active{display:block; animation:fadein .25s ease;}
+@keyframes fadein{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+.insight-banner{background:linear-gradient(120deg, rgba(216,155,60,.13), rgba(91,174,114,.07)); border:1px solid var(--line-2); border-radius:12px; padding:14px 18px; margin-bottom:20px; display:flex; gap:12px; align-items:flex-start;}
+.insight-banner .ic{width:30px; height:30px; border-radius:8px; background:rgba(216,155,60,.18); display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0;}
+.insight-banner .txt b{color:var(--gold-soft); font-family:var(--font-d);}
+.insight-banner .txt{font-size:12.6px; color:#d9d2c1; line-height:1.5;}
+.insight-banner .lbl{font-size:9.8px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted2); font-weight:700; margin-bottom:3px;}
+
+.grid-4{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:20px;}
+.card{background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:16px 17px;}
+.stat .label{font-size:10.8px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; font-weight:600;}
+.stat .value{font-size:23px; font-weight:700; margin-top:7px; font-family:var(--font-d);}
+.stat .delta{font-size:11px; margin-top:5px; font-weight:600;}
+.delta.up{color:var(--green-soft);} .delta.down{color:var(--rust-soft);} .delta.flat{color:var(--muted);}
+
+.panel{background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:20px;}
+.panel h3{font-size:14.5px; margin-bottom:3px;}
+.panel .desc{font-size:11.6px; color:var(--muted); margin-bottom:16px;}
+.row{display:grid; grid-template-columns:1.35fr 1fr; gap:16px; align-items:start;}
+table{width:100%; border-collapse:collapse; font-size:12px;}
+th{text-align:left; padding:9px 10px; background:var(--bg3); color:var(--gold-soft); font-size:10px; text-transform:uppercase; letter-spacing:.04em; border-bottom:1px solid var(--line); font-weight:700;}
+td{padding:9px 10px; border-bottom:1px solid var(--line); color:#ded6c2;}
+tr:hover td{background:rgba(255,255,255,.015);}
+.tag{display:inline-block; padding:3px 10px; border-radius:20px; font-size:10px; font-weight:700; letter-spacing:.02em;}
+.tag.up{background:var(--green-bg); color:var(--green-soft);} .tag.down{background:var(--rust-bg); color:var(--rust-soft);}
+.tag.flat{background:var(--bg4); color:var(--muted);} .tag.pending{background:rgba(216,155,60,.15); color:var(--gold-soft);}
+label.f{display:block; font-size:11.5px; color:#cfc6ae; font-weight:600; margin:13px 0 6px;}
+select.f, input.f, textarea.f{width:100%; padding:9px 11px; border:1px solid var(--line-2); border-radius:8px; font-size:12.6px; background:var(--bg3); color:var(--ink); font-family:inherit; outline:none;}
+select.f:focus, input.f:focus, textarea.f:focus{border-color:var(--gold-dim);}
+button.primary{margin-top:16px; width:100%; background:linear-gradient(135deg,var(--gold-soft),var(--gold)); color:#241a08; border:none; padding:11px; border-radius:8px; font-size:13px; font-weight:700;}
+button.primary:hover{filter:brightness(1.05);}
+button.small{background:var(--gold); color:#241a08; border:none; padding:6px 12px; border-radius:6px; font-size:11px; font-weight:700; margin-right:6px;}
+button.small.reject{background:var(--bg4); color:var(--muted);}
+.toggle-sw{position:relative; width:36px; height:20px; background:var(--bg4); border-radius:20px; cursor:pointer; display:inline-block; vertical-align:middle;}
+.toggle-sw i{position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:var(--muted); transition:.15s;}
+.toggle-sw.on{background:var(--green-bg);} .toggle-sw.on i{left:18px; background:var(--green-soft);}
+
+.predict-result{margin-top:16px; border-radius:11px; padding:18px; background:linear-gradient(135deg, rgba(216,155,60,.14), rgba(216,155,60,.05)); border:1px solid rgba(216,155,60,.28); display:none;}
+.predict-result.show{display:block;}
+.predict-result .lbl{font-size:10px; color:var(--gold-soft); text-transform:uppercase; letter-spacing:.05em; font-weight:700;}
+.predict-result .big{font-size:32px; font-weight:800; font-family:var(--font-d); margin-top:4px;}
+.predict-result .conf{font-size:11.3px; color:var(--muted); margin-top:5px;}
+.bars{margin-top:14px;} .bar-row{display:flex; align-items:center; gap:9px; margin-bottom:7px; font-size:11px; color:#d9d2c1;}
+.bar-row span.bl{width:88px; flex-shrink:0;}
+.bar-track{flex:1; height:6px; background:var(--bg4); border-radius:4px; overflow:hidden;}
+.bar-fill{height:100%; background:linear-gradient(90deg,var(--gold-dim),var(--gold-soft));}
+
+.forum-post{border:1px solid var(--line); border-radius:10px; padding:13px 15px; margin-bottom:12px; background:var(--bg3);}
+.forum-post .q{font-weight:600; font-size:12.8px;}
+.forum-post .meta{font-size:10.8px; color:var(--muted2); margin:3px 0 9px;}
+.forum-post .a{background:var(--green-bg); border-left:3px solid var(--green); padding:9px 11px; border-radius:6px; font-size:12px; color:#dce9de;}
+.forum-post .a.pending{background:rgba(216,155,60,.1); border-left-color:var(--gold); color:var(--gold-soft); font-style:italic;}
+
+footer.appfoot{padding:16px 26px; font-size:10.6px; color:var(--muted2); border-top:1px solid var(--line);}
+
+/* AI assistant floating widget */
+.ai-fab{position:fixed; bottom:24px; right:24px; width:54px; height:54px; border-radius:50%; background:linear-gradient(135deg,var(--gold-soft),var(--gold)); display:flex; align-items:center; justify-content:center; font-size:22px; box-shadow:0 10px 30px rgba(216,155,60,.35); z-index:80; border:none;}
+.ai-fab:hover{transform:scale(1.05);}
+.ai-panel{position:fixed; bottom:90px; right:24px; width:320px; max-height:420px; background:var(--bg2); border:1px solid var(--line-2); border-radius:14px; box-shadow:0 24px 60px rgba(0,0,0,.5); z-index:80; display:none; flex-direction:column; overflow:hidden;}
+.ai-panel.show{display:flex;}
+.ai-head{padding:13px 15px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:9px;}
+.ai-head b{font-size:12.8px;} .ai-head .s{font-size:10.3px; color:var(--green-soft); display:flex; align-items:center; gap:4px;}
+.ai-head .s i{width:6px; height:6px; border-radius:50%; background:var(--green-soft); display:inline-block;}
+.ai-body{flex:1; overflow-y:auto; padding:13px 15px; display:flex; flex-direction:column; gap:10px;}
+.ai-msg{font-size:12px; line-height:1.5; padding:9px 11px; border-radius:9px; max-width:88%;}
+.ai-msg.bot{background:var(--bg3); color:#e2dac6; align-self:flex-start; border-bottom-left-radius:3px;}
+.ai-msg.user{background:rgba(216,155,60,.18); color:var(--gold-soft); align-self:flex-end; border-bottom-right-radius:3px;}
+.ai-quick{display:flex; flex-wrap:wrap; gap:6px; padding:0 15px 12px;}
+.ai-quick button{background:var(--bg3); border:1px solid var(--line-2); color:var(--muted); font-size:10.3px; padding:5px 9px; border-radius:20px;}
+.ai-input{display:flex; border-top:1px solid var(--line); padding:9px;}
+.ai-input input{flex:1; background:var(--bg3); border:1px solid var(--line-2); color:var(--ink); padding:8px 10px; border-radius:8px; font-size:12px; outline:none;}
+.ai-input button{background:var(--gold); color:#241a08; border:none; width:34px; height:34px; border-radius:8px; margin-left:7px; font-weight:700;}
+
+@media (max-width: 980px){
+  .auth-left{display:none;}
+  .auth-right{width:100%;}
+  .row{grid-template-columns:1fr;}
+  .grid-4{grid-template-columns:repeat(2,1fr);}
+  .sidebar{width:70px;}
+  .sidebar .lbl-text, .brand-block .txt, .sidebar-foot{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ AUTH SCREEN ============ -->
+<div id="authScreen">
+  <div class="auth-left">
+    <div class="topline">
+      <div class="brandmark">🥔</div>
+      <div class="brandname">Ejo Hazaza<small>Smart Potato Price Prediction</small></div>
+    </div>
+    <div class="hero">
+      <h1>Know tomorrow's potato price, <em>today.</em></h1>
+      <p>A machine-learning market intelligence platform built for farmers, cooperatives, traders and district planners across Musanze's five sectors — turning scattered market chatter into one shared, trustworthy forecast.</p>
+      <div class="hero-feats">
+        <div><span class="dot">🔮</span> Random Forest + LSTM ensemble forecasting, updated daily</div>
+        <div><span class="dot">📡</span> SMS &amp; USSD price alerts for farmers without smartphones</div>
+        <div><span class="dot">🗺️</span> Sector-level coverage: Kinigi, Musanze Town, Nyange, Shingiro, Gataraga</div>
+      </div>
+    </div>
+    <div class="foot"><span class="pin">📍</span> Musanze District, Northern Province, Rwanda — near the Virunga volcanoes</div>
+    <div class="volcano-wrap">
+      <svg viewBox="0 0 900 280" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#241c11" stop-opacity="0"/>
+            <stop offset="100%" stop-color="#0d0b08" stop-opacity=".9"/>
+          </linearGradient>
+          <linearGradient id="peakGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2a2217"/>
+            <stop offset="100%" stop-color="#171209"/>
+          </linearGradient>
+        </defs>
+        <path d="M0,280 L0,190 L110,80 L170,150 L230,60 L300,180 L340,140 L420,220 L470,120 L540,200 L600,90 L660,170 L900,150 L900,280 Z" fill="url(#peakGrad)"/>
+        <path d="M0,280 L0,230 L150,170 L260,230 L380,190 L520,250 L650,200 L780,240 L900,210 L900,280 Z" fill="#191309" opacity=".85"/>
+        <rect x="0" y="150" width="900" height="130" fill="url(#mist)"/>
+        <polyline class="spark-line" points="20,210 90,195 160,215 230,170 300,190 370,140 440,165 510,110 580,135 650,95 720,120 790,80 860,100" fill="none" stroke="#D89B3C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+        <circle class="pulse-dot" cx="860" cy="100" r="4" fill="#F0C170"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button id="tabSignin" class="active" onclick="showAuthTab('signin')">Sign In</button>
+        <button id="tabRegister" onclick="showAuthTab('register')">Create Account</button>
+      </div>
+
+      <!-- SIGN IN -->
+      <div id="paneSignin">
+        <div class="auth-security-badge">🔒 Smart Authentication</div>
+        <h2>Welcome back</h2>
+        <p class="sub">Sign in to view forecasts for your sector</p>
+        <div class="err-msg" id="signinErr"><span class="ic">⚠️</span><span id="signinErrText">Please enter a username and password.</span></div>
+        <div class="field" id="loginUserField">
+          <label>Username</label>
+          <input id="loginUser" placeholder="e.g. j.mukamana" value="j.mukamana" autocomplete="username">
+        </div>
+        <div class="field" id="loginPassField">
+          <label>Password</label>
+          <div class="field-input">
+            <input id="loginPass" type="password" placeholder="••••••••" value="harvest2026" maxlength="20" autocomplete="current-password" oninput="onLoginPassInput()">
+            <button type="button" class="pw-toggle" onclick="togglePw('loginPass',this)">Show</button>
+          </div>
+          <div class="field-hint"><span id="loginPassMsg">6–20 characters</span><span class="charcount" id="loginPassCount">10 / 20</span></div>
+        </div>
+        <div class="field">
+          <label>Sign in as</label>
+          <select class="f" id="loginRole">
+            <option>Farmer</option>
+            <option>Cooperative Manager</option>
+            <option>Cooperative Staff</option>
+            <option>Trader / Buyer</option>
+            <option>District Staff</option>
+            <option>Management (Board)</option>
+            <option>System Administrator</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="doLogin()">Sign In →</button>
+        <p class="auth-alt">No account? <a onclick="showAuthTab('register')">Create one</a></p>
+        <div class="guest-link" onclick="enterGuest()">Continue without an account — view public snapshot →</div>
+        <div class="auth-db-note"><span class="dbdot"></span> Accounts &amp; sign-in activity are saved to the local secure database (<span id="dbUserCount">—</span> records)</div>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="paneRegister" style="display:none;">
+        <div class="auth-security-badge">🔒 Smart Authentication</div>
+        <h2>Create your account</h2>
+        <p class="sub">Join the shared Musanze market network</p>
+        <div class="err-msg" id="registerErr"><span class="ic">⚠️</span><span id="registerErrText">Please complete all fields.</span></div>
+        <div class="field"><label>Full name</label><input id="regName" placeholder="e.g. Vestine Uwase" autocomplete="name"></div>
+        <div class="field"><label>Phone number</label><input id="regPhone" placeholder="+250 78x xxx xxx" autocomplete="tel"></div>
+        <div class="field">
+          <label>I am a…</label>
+          <div class="role-grid" id="regRoleGrid">
+            <button type="button" class="role-chip sel" data-role="Farmer"><span class="ic">🧑‍🌾</span>Farmer</button>
+            <button type="button" class="role-chip" data-role="Cooperative Manager"><span class="ic">🤝</span>Cooperative Mgr</button>
+            <button type="button" class="role-chip" data-role="Cooperative Staff"><span class="ic">🧑‍💼</span>Coop Staff</button>
+            <button type="button" class="role-chip" data-role="Trader / Buyer"><span class="ic">🚚</span>Trader / Buyer</button>
+            <button type="button" class="role-chip" data-role="Management (Board)"><span class="ic">📋</span>Board Member</button>
+          </div>
+        </div>
+        <div class="field"><label>Sector</label>
+          <select class="f" id="regSector"><option>Kinigi</option><option>Musanze Town</option><option>Nyange</option><option>Shingiro</option><option>Gataraga</option></select>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <div class="field-input"><input id="regPass" type="password" placeholder="Create a password" maxlength="20" autocomplete="new-password" oninput="onRegPassInput()"><button type="button" class="pw-toggle" onclick="togglePw('regPass',this)">Show</button></div>
+          <div class="field-hint"><span>Max 20 characters</span><span class="charcount" id="regPassCount">0 / 20</span></div>
+          <div class="pw-strength" id="regPwStrength">
+            <div class="pw-strength-bar"><i></i><i></i><i></i></div>
+            <div class="pw-strength-label" id="regPwLabel">Enter a password</div>
+          </div>
+          <ul class="pw-rules" id="regPwRules">
+            <li data-rule="len" class="bad"><span class="chk">✕</span>6–20 characters</li>
+            <li data-rule="case" class="bad"><span class="chk">✕</span>Upper &amp; lowercase</li>
+            <li data-rule="num" class="bad"><span class="chk">✕</span>At least 1 number</li>
+            <li data-rule="uniq" class="bad"><span class="chk">✕</span>Username unused</li>
+          </ul>
+        </div>
+        <button class="btn-primary" onclick="doRegister()">Create Account →</button>
+        <p class="auth-alt">Already registered? <a onclick="showAuthTab('signin')">Sign in</a></p>
+        <div class="auth-db-note"><span class="dbdot"></span> Your details are stored securely in the system database, not shared publicly</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ GUEST PUBLIC SNAPSHOT ============ -->
+<div id="guestScreen">
+  <div class="gtop">
+    <div class="topline"><div class="brandmark">🥔</div><div class="brandname">Ejo Hazaza<small>Public Market Snapshot</small></div></div>
+    <div class="gtop-actions">
+      <button class="btn-ghost" onclick="backToAuth('signin')">Sign In</button>
+      <button class="btn-primary" style="width:auto;margin:0;padding:9px 18px;" onclick="backToAuth('register')">Register</button>
+    </div>
+  </div>
+  <div class="gwrap">
+    <div class="gbanner">
+      <div><h3>Today's Musanze potato market, at a glance</h3><p>This is a read-only public view. Sign in to unlock personalised forecasts, SMS alerts, submissions and cooperative tools for your sector.</p></div>
+      <div style="font-size:34px;">🥔📈</div>
+    </div>
+    <div class="grid-4">
+      <div class="card stat"><div class="label">District Avg. Price</div><div class="value mono">RWF 412/kg</div><div class="delta up">▲ 6.2% vs last week</div></div>
+      <div class="card stat"><div class="label">7-Day Forecast</div><div class="value mono">RWF 438/kg</div><div class="delta up">▲ Expected rise</div></div>
+      <div class="card stat"><div class="label">Sectors Tracked</div><div class="value mono">5</div><div class="delta flat">Musanze District</div></div>
+      <div class="card stat"><div class="label">Model Accuracy</div><div class="value mono">R² 0.87</div><div class="delta flat">RMSE 28.4 RWF</div></div>
+    </div>
+    <div class="panel">
+      <h3>30-Day Price Trend</h3>
+      <div class="desc">Kinigi variety, district-wide average, RWF per kg</div>
+      <canvas id="guestChart" width="1040" height="230"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div id="appShell">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand-block">
+        <div class="brandmark">🥔</div>
+        <div class="txt"><h1>Ejo Hazaza</h1><p>Musanze District</p></div>
+      </div>
+      <nav class="mainnav" id="navList"></nav>
+      <div class="sidebar-foot">v2.0 · Random Forest + LSTM engine<br>Final Year Project · University of Kigali</div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="tb-left"><h2 id="pageTitle">Dashboard</h2><div class="sub" id="pageSub"></div><div class="tb-datetime" id="tbDateTime"><span class="dt-icon">🗓️</span><span id="tbDateStr">—</span><span class="dt-sep">·</span><span id="tbTimeStr">—</span></div></div>
+        <div class="tb-right">
+          <div class="searchbox"><span class="si">🔎</span><input placeholder="Search sector, variety, farmer…"></div>
+          <button class="btn-ghost report-btn" id="reportBtn" onclick="downloadSmartReport()" title="Download a personalized PDF market report">📄 Smart Report (PDF)</button>
+          <div class="bell-wrap">
+            <button class="bell-btn" onclick="toggleBell()">🔔<span class="bell-dot" id="bellDot"></span></button>
+            <div class="bell-menu" id="bellMenu">
+              <div class="bm-head"><span>Recent Alerts</span><a onclick="markAllNotifsRead()">Mark all as read</a></div>
+              <div class="bm-list" id="bellList"></div>
+            </div>
+          </div>
+          <div class="user-menu-wrap">
+            <div class="user-chip" onclick="toggleUserMenu()">
+              <div class="av" id="avInit">JM</div>
+              <div><div class="un" id="unameDisplay">J. Mukamana</div><div class="ur" id="roleBadge">Farmer</div></div>
+            </div>
+            <div class="user-menu" id="userMenu">
+              <a onclick="selectView('settings'); toggleUserMenu();">⚙️ Profile &amp; Settings</a>
+              <a onclick="downloadSmartReport(); toggleUserMenu();">📄 Download Smart Report (PDF)</a>
+              <a onclick="toggleUserMenu()">❓ Help &amp; Support</a>
+              <a class="danger" onclick="doLogout()">↩ Sign out</a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="content">
+
+        <div class="view active" id="view-dashboard">
+          <div class="insight-banner">
+            <div class="ic">✨</div>
+            <div class="txt"><div class="lbl">AI Market Insight</div><span id="insightText"><b>Kinigi</b> prices are trending up. Expect a further 4–7% rise over the next 10 days as regional supply tightens ahead of the short rains.</span></div>
+          </div>
+          <div class="grid-4">
+            <div class="card stat"><div class="label">Current Avg. Price</div><div class="value mono" id="statAvgPriceVal">RWF 412/kg</div><div class="delta up" id="statAvgPriceDelta">▲ 6.2% vs last week</div></div>
+            <div class="card stat"><div class="label">7-Day Forecast</div><div class="value mono" id="statForecastVal">RWF 438/kg</div><div class="delta up" id="statForecastDelta">▲ Expected rise</div></div>
+            <div class="card stat"><div class="label">Active Markets Tracked</div><div class="value mono" id="statMarketsVal">12</div><div class="delta flat">Musanze sectors</div></div>
+            <div class="card stat"><div class="label">Model Accuracy (R²)</div><div class="value mono" id="statAccuracyVal">0.87</div><div class="delta flat" id="statAccuracyDelta">RMSE: 28.4 RWF</div></div>
+          </div>
+          <div class="row">
+            <div class="panel">
+              <h3>Potato Price Trend — Last 30 Days</h3>
+              <div class="desc">Kinigi &amp; Musanze Town markets, Irish potato (Kinigi variety), RWF per kg</div>
+              <canvas id="trendChart" width="620" height="230"></canvas>
+            </div>
+            <div class="panel">
+              <h3>Price by Sector (Today)</h3>
+              <div class="desc">Average buying price across surveyed sectors</div>
+              <canvas id="sectorChart" width="300" height="230"></canvas>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Recent Market Submissions</h3>
+            <div class="desc">Latest data points collected from cooperative staff and traders</div>
+            <table><thead><tr><th>Date</th><th>Sector</th><th>Variety</th><th>Price (RWF/kg)</th><th>Source</th><th>Trend</th></tr></thead><tbody id="recentTable"></tbody></table>
+          </div>
+        </div>
+
+        <div class="view" id="view-predict">
+          <div class="row">
+            <div class="panel">
+              <h3>Generate a Price Prediction</h3>
+              <div class="desc">Model: hybrid Random Forest / LSTM ensemble trained on historical Musanze market records, rainfall data and seasonal planting calendars.</div>
+              <label class="f">Sector</label>
+              <select class="f" id="p_sector"><option>Kinigi</option><option>Musanze Town</option><option>Nyange</option><option>Shingiro</option><option>Gataraga</option></select>
+              <label class="f">Potato Variety</label>
+              <select class="f" id="p_variety"><option>Kinigi</option><option>Kirundo</option><option>Mabuye</option><option>Kigega</option></select>
+              <label class="f">Target Date</label>
+              <input class="f" type="date" id="p_date" value="2026-08-22">
+              <label class="f">Expected Supply Volume (tonnes, optional)</label>
+              <input class="f" type="number" id="p_volume" placeholder="e.g. 45">
+              <button class="primary" onclick="runPrediction()">Predict Price</button>
+              <div class="predict-result" id="predictResult">
+                <div class="lbl">Predicted Price</div>
+                <div class="big mono" id="predBig">RWF 0/kg</div>
+                <div class="conf" id="predConf">Confidence interval: —</div>
+                <div class="bars">
+                  <div class="bar-row"><span class="bl">Rainfall</span><div class="bar-track"><div class="bar-fill" id="b1" style="width:60%"></div></div></div>
+                  <div class="bar-row"><span class="bl">Seasonality</span><div class="bar-track"><div class="bar-fill" id="b2" style="width:70%"></div></div></div>
+                  <div class="bar-row"><span class="bl">Supply level</span><div class="bar-track"><div class="bar-fill" id="b3" style="width:50%"></div></div></div>
+                  <div class="bar-row"><span class="bl">Fuel/transport</span><div class="bar-track"><div class="bar-fill" id="b4" style="width:40%"></div></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <h3>Model Feature Importance</h3>
+              <div class="desc">Relative contribution of variables to the ensemble output</div>
+              <canvas id="featChart" width="300" height="260"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="view" id="view-market">
+          <div class="panel">
+            <h3>Historical Market Records</h3>
+            <div class="desc">Filterable dataset used for model training and validation</div>
+            <table><thead><tr><th>Date</th><th>Sector</th><th>Variety</th><th>Price (RWF/kg)</th><th>Volume (t)</th><th>Weather</th></tr></thead><tbody id="marketTable"></tbody></table>
+          </div>
+        </div>
+
+        <div class="view" id="view-forecastmgmt">
+          <div class="panel">
+            <h3>Forecast Management — District Office</h3>
+            <div class="desc">Review and edit the published 7-day price forecast for each sector. Saved changes immediately update the forecast shown to farmers, traders and cooperatives on their dashboards.</div>
+            <table><thead><tr><th>Sector</th><th>Published 7-Day Forecast (RWF/kg)</th><th>Action</th></tr></thead><tbody id="forecastMgmtTable"></tbody></table>
+            <div class="desc" style="margin-top:12px;">Edits are logged with your username and timestamp for audit purposes.</div>
+          </div>
+        </div>
+
+        <div class="view" id="view-alerts">
+          <div class="panel">
+            <h3>Price Alerts &amp; SMS Subscriptions</h3>
+            <div class="desc">Automatic SMS / USSD notifications when predicted prices move sharply in your sector</div>
+            <div class="row" style="grid-template-columns:1fr 1fr;">
+              <div>
+                <label class="f">Alert me when price moves by more than</label>
+                <select class="f"><option>5%</option><option selected>8%</option><option>12%</option><option>20%</option></select>
+                <label class="f">Delivery channel</label>
+                <select class="f"><option>SMS</option><option>USSD prompt</option><option>SMS + In-app</option></select>
+                <div style="margin-top:16px; display:flex; align-items:center; gap:10px;">
+                  <div class="toggle-sw on" onclick="this.classList.toggle('on')"><i></i></div>
+                  <span style="font-size:12.5px; color:#d9d2c1;">Subscribed to Kinigi sector alerts</span>
+                </div>
+              </div>
+              <div style="font-size:12px; color:var(--muted); background:var(--bg3); border-radius:10px; padding:14px; border:1px solid var(--line);">
+                📱 Alerts are sent via Africa's Talking SMS gateway to registered phone numbers, so farmers without a smartphone still receive same-day price movement notices.
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Recent Alert Log</h3>
+            <div class="desc">History of SMS/USSD notifications sent to this account</div>
+            <table><thead><tr><th>Date</th><th>Sector</th><th>Message</th><th>Channel</th><th>Status</th></tr></thead><tbody id="alertsTable"></tbody></table>
+          </div>
+        </div>
+
+        <div class="view" id="view-forum">
+          <div class="panel">
+            <h3>Community Forum</h3>
+            <div class="desc">Farmers ask questions; cooperative managers and agricultural staff respond</div>
+            <div id="forumPosts"></div>
+            <label class="f">Ask a new question</label>
+            <textarea class="f" rows="2" id="forumInput" placeholder="Type your question for the cooperative..."></textarea>
+            <button class="primary" onclick="postForum()">Post Question</button>
+          </div>
+        </div>
+
+        <div class="view" id="view-submissions">
+          <div class="panel">
+            <h3>Farmer Submissions — Review &amp; Approval</h3>
+            <div class="desc">Verify price and harvest data submitted by member farmers before it enters the shared database</div>
+            <table><thead><tr><th>Date</th><th>Farmer</th><th>Sector</th><th>Variety</th><th>Price</th><th>Status</th><th>Action</th></tr></thead><tbody id="submissionsTable"></tbody></table>
+          </div>
+        </div>
+
+        <div class="view" id="view-logistics">
+          <div class="panel">
+            <h3>Purchase &amp; Logistics Planning</h3>
+            <div class="desc">Plan buying volumes and transport routes based on predicted price trends across sectors</div>
+            <table><thead><tr><th>Sector</th><th>Predicted Price (7-day)</th><th>Recommended Volume</th><th>Transport Note</th></tr></thead><tbody id="logisticsTable"></tbody></table>
+          </div>
+        </div>
+
+        <div class="view" id="view-analytics">
+          <div class="row">
+            <div class="panel">
+              <h3>Monthly Price Volatility</h3>
+              <div class="desc">Standard deviation of price by month, Musanze District</div>
+              <canvas id="volChart" width="620" height="230"></canvas>
+            </div>
+            <div class="panel">
+              <h3>Prediction Accuracy Log</h3>
+              <div class="desc">Predicted vs. actual, last 6 evaluation cycles</div>
+              <table><thead><tr><th>Cycle</th><th>Predicted</th><th>Actual</th><th>Error</th></tr></thead><tbody id="accTable"></tbody></table>
+            </div>
+          </div>
+        </div>
+
+        <div class="view" id="view-performance">
+          <div class="panel">
+            <h3>System Performance &amp; Planning Support</h3>
+            <div class="desc">Board-level indicators for district planning decisions</div>
+            <div class="grid-4">
+              <div class="card stat"><div class="label">Active Users</div><div class="value mono">341</div><div class="delta up">▲ 12 this week</div></div>
+              <div class="card stat"><div class="label">Predictions Served</div><div class="value mono">1,208</div><div class="delta up">▲ 6.4%</div></div>
+              <div class="card stat"><div class="label">Avg. Server Response</div><div class="value mono">180ms</div><div class="delta flat">Stable</div></div>
+              <div class="card stat"><div class="label">Uptime (30 days)</div><div class="value mono">99.4%</div><div class="delta flat">Within SLA</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="view" id="view-admin">
+          <div class="panel">
+            <h3>User Management</h3>
+            <div class="desc">Add, review, edit the dashboard figures shown to, or remove any registered user (Administrator role)</div>
+            <table><thead><tr><th>User</th><th>Full Name</th><th>Role</th><th>Sector</th><th>Status</th><th>Dashboard</th><th>Actions</th></tr></thead><tbody id="adminTable"></tbody></table>
+          </div>
+          <div class="panel">
+            <h3>Data Integrity Checks</h3>
+            <div class="desc">Automated validation run against the latest ingested market batch</div>
+            <table><thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead><tbody>
+              <tr><td>Duplicate submissions</td><td><span class="tag up">Passed</span></td><td>0 duplicates in last 24h batch</td></tr>
+              <tr><td>Outlier price detection</td><td><span class="tag pending">Flagged</span></td><td>2 records &gt;3σ from sector mean — pending review</td></tr>
+              <tr><td>Missing sector metadata</td><td><span class="tag up">Passed</span></td><td>All 79 records complete</td></tr>
+              <tr><td>Model drift check</td><td><span class="tag up">Passed</span></td><td>RMSE stable within 5% of baseline</td></tr>
+            </tbody></table>
+          </div>
+        </div>
+
+        <!-- ============ ADMIN: EDIT USER DASHBOARD MODAL ============ -->
+        <div class="modal-overlay" id="editDashModal">
+          <div class="modal-box">
+            <div class="modal-head">
+              <h3>Edit Dashboard Numbers</h3>
+              <button class="modal-x" onclick="closeEditDashModal()">✕</button>
+            </div>
+            <p class="sub" id="editDashSub">Setting figures for user</p>
+            <div class="field"><label>Current Avg. Price</label><input id="ed_avgprice" placeholder="e.g. RWF 412/kg"></div>
+            <div class="field"><label>7-Day Forecast</label><input id="ed_forecast" placeholder="e.g. RWF 438/kg"></div>
+            <div class="field"><label>Active Markets Tracked</label><input id="ed_markets" placeholder="e.g. 12"></div>
+            <div class="field"><label>Model Accuracy (R²)</label><input id="ed_accuracy" placeholder="e.g. 0.87"></div>
+            <div style="display:flex; gap:10px; margin-top:6px;">
+              <button class="btn-ghost" style="flex:1;" onclick="resetDashOverride()">Reset to default</button>
+              <button class="btn-primary" style="flex:1; margin-top:0;" onclick="saveEditDashModal()">Save changes</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="view" id="view-settings">
+          <div class="panel">
+            <h3>Profile &amp; Settings</h3>
+            <div class="desc">Manage your account details and notification preferences</div>
+            <div class="row" style="grid-template-columns:1fr 1fr;">
+              <div>
+                <label class="f">Full name</label><input class="f" id="set_name" value="Jeanne Mukamana">
+                <label class="f">Phone number</label><input class="f" value="+250 788 123 456">
+                <label class="f">Sector</label>
+                <select class="f"><option>Kinigi</option><option>Musanze Town</option><option>Nyange</option><option>Shingiro</option><option>Gataraga</option></select>
+                <label class="f">Preferred language</label>
+                <select class="f"><option>Kinyarwanda</option><option>English</option><option>Français</option></select>
+                <button class="primary" onclick="alert('Profile changes saved (demo only).')">Save Changes</button>
+              </div>
+              <div>
+                <label class="f">Notification channel</label>
+                <select class="f"><option>SMS</option><option>SMS + In-app</option><option>In-app only</option></select>
+                <div style="margin-top:14px; display:flex; flex-direction:column; gap:12px;">
+                  <div style="display:flex; align-items:center; gap:10px;"><div class="toggle-sw on" onclick="this.classList.toggle('on')"><i></i></div><span style="font-size:12.5px; color:#d9d2c1;">Weekly price digest</span></div>
+                  <div style="display:flex; align-items:center; gap:10px;"><div class="toggle-sw on" onclick="this.classList.toggle('on')"><i></i></div><span style="font-size:12.5px; color:#d9d2c1;">Weather advisories</span></div>
+                  <div style="display:flex; align-items:center; gap:10px;"><div class="toggle-sw" onclick="this.classList.toggle('on')"><i></i></div><span style="font-size:12.5px; color:#d9d2c1;">Forum reply notifications</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <footer class="appfoot">Smart Potato Price Prediction System — Final Year Project Prototype · University of Kigali · Musanze District Case Study</footer>
+    </div>
+  </div>
+</div>
+
+<!-- AI Assistant floating widget -->
+<button class="ai-fab" id="aiFab" onclick="toggleAi()">💬</button>
+<div class="ai-panel" id="aiPanel">
+  <div class="ai-head"><div class="brandmark" style="width:28px;height:28px;font-size:14px;">🥔</div><div><b>Market Assistant</b><div class="s"><i></i>Online · rule-based demo</div></div></div>
+  <div class="ai-body" id="aiBody">
+    <div class="ai-msg bot">Muraho! Ask me about potato prices, weather effects, or how the forecast model works.</div>
+  </div>
+  <div class="ai-quick">
+    <button onclick="aiAsk('Why did prices rise?')">Why did prices rise?</button>
+    <button onclick="aiAsk('Best time to sell?')">Best time to sell?</button>
+    <button onclick="aiAsk('How accurate is the model?')">Model accuracy?</button>
+  </div>
+  <div class="ai-input">
+    <input id="aiInput" placeholder="Type a question…" onkeydown="if(event.key==='Enter')aiSend()">
+    <button onclick="aiSend()">➤</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   SMART DATABASE LAYER
+   Persists to localStorage so accounts, credentials and every
+   sign-in / registration event survive page reloads — acting as
+   the system's lightweight local "database" for this prototype.
+   ============================================================ */
+const DB_KEY = 'potato_intel_db_v1';
+
+function encodePw(pw){ return btoa(unescape(encodeURIComponent('phz::' + pw))); } // light obfuscation, not real crypto
+function decodePw(enc){ try{ return decodeURIComponent(escape(atob(enc))).replace(/^phz::/,''); }catch(e){ return ''; } }
+
+function loadDB(){
+  let db = null;
+  try{ db = JSON.parse(localStorage.getItem(DB_KEY)); }catch(e){}
+  if(!db || !db.users){
+    db = { users: [], loginLogs: [], dashboardOverrides: {} };
+    const seed = [
+      ["j.mukamana","Farmer","Jeanne Mukamana","Kinigi"],
+      ["p.habimana","Cooperative Manager","Placide Habimana","Musanze Town"],
+      ["c.iradukunda","Trader / Buyer","Claudine Iradukunda","Nyange"],
+      ["a.kalisa","Management (Board)","Aline Kalisa","Shingiro"],
+      ["a.nkusi","System Administrator","Arsene Nkusi","Gataraga"],
+      ["e.ndayisaba","District Staff","Eric Ndayisaba","Musanze Town"],
+      ["d.uwamahoro","Cooperative Staff","Diane Uwamahoro","Kinigi"]
+    ];
+    seed.forEach(([u,role,name,sector])=>{
+      db.users.push({username:u, name, role, sector, phone:"+250 78x xxx xxx", password:encodePw("harvest2026"), createdAt:new Date().toISOString(), demo:true});
+    });
+    saveDB(db);
+  }
+  if(!db.dashboardOverrides) db.dashboardOverrides = {}; // migrate older saved DBs
+  if(!db.forecastOverrides) db.forecastOverrides = {}; // migrate older saved DBs — District Staff forecast edits
+  return db;
+}
+function saveDB(db){ localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+function findUser(db, username){ return db.users.find(u=>u.username.toLowerCase()===username.toLowerCase()); }
+function logEvent(db, type, username, detail){
+  db.loginLogs.unshift({type, username, detail, at:new Date().toISOString()});
+  db.loginLogs = db.loginLogs.slice(0,200); // keep a rolling record window
+  saveDB(db);
+}
+function refreshDbCount(){
+  const db = loadDB();
+  const el = document.getElementById('dbUserCount');
+  if(el) el.textContent = db.users.length;
+}
+
+const PW_MIN = 6, PW_MAX = 20;
+
+/* ============ AUTH LOGIC ============ */
+function showAuthTab(tab){
+  document.getElementById('tabSignin').classList.toggle('active', tab==='signin');
+  document.getElementById('tabRegister').classList.toggle('active', tab==='register');
+  document.getElementById('paneSignin').style.display = tab==='signin' ? 'block':'none';
+  document.getElementById('paneRegister').style.display = tab==='register' ? 'block':'none';
+  document.getElementById('authScreen').style.display='flex';
+  document.getElementById('guestScreen').style.display='none';
+  refreshDbCount();
+}
+function togglePw(id, btn){
+  const el = document.getElementById(id);
+  const hide = el.type === 'password';
+  el.type = hide ? 'text' : 'password';
+  btn.textContent = hide ? 'Hide' : 'Show';
+}
+document.getElementById('regRoleGrid').addEventListener('click', e=>{
+  const chip = e.target.closest('.role-chip'); if(!chip) return;
+  document.querySelectorAll('#regRoleGrid .role-chip').forEach(c=>c.classList.remove('sel'));
+  chip.classList.add('sel');
+});
+
+function showFieldError(errId, textId, msg, fieldIdsToShake){
+  document.getElementById(textId).textContent = msg;
+  const err = document.getElementById(errId);
+  err.classList.add('show');
+  (fieldIdsToShake||[]).forEach(fid=>{
+    const f = document.getElementById(fid);
+    if(!f) return;
+    f.classList.add('invalid','shake');
+    setTimeout(()=>f.classList.remove('shake'), 400);
+  });
+}
+function clearFieldError(errId, fieldIdsToClear){
+  document.getElementById(errId).classList.remove('show');
+  (fieldIdsToClear||[]).forEach(fid=>{ const f=document.getElementById(fid); if(f) f.classList.remove('invalid'); });
+}
+
+/* Live feedback while typing the sign-in password */
+function onLoginPassInput(){
+  const p = document.getElementById('loginPass').value;
+  const count = document.getElementById('loginPassCount');
+  const msg = document.getElementById('loginPassMsg');
+  count.textContent = `${p.length} / ${PW_MAX}`;
+  if(p.length > PW_MAX){
+    count.classList.add('over');
+    msg.textContent = 'Too long — max 20 characters';
+    msg.style.color = 'var(--rust-soft)';
+  } else {
+    count.classList.remove('over');
+    msg.textContent = '6–20 characters';
+    msg.style.color = '';
+  }
+}
+
+/* Live strength + rule checklist while typing the register password */
+function onRegPassInput(){
+  const p = document.getElementById('regPass').value;
+  const count = document.getElementById('regPassCount');
+  count.textContent = `${p.length} / ${PW_MAX}`;
+  count.classList.toggle('over', p.length > PW_MAX);
+
+  const rules = {
+    len: p.length >= PW_MIN && p.length <= PW_MAX,
+    case: /[a-z]/.test(p) && /[A-Z]/.test(p),
+    num: /[0-9]/.test(p),
+    uniq: true
+  };
+  const db = loadDB();
+  const uname = document.getElementById('regName').value.trim();
+  if(uname){ rules.uniq = !findUser(db, autoUsername(uname)); }
+
+  document.querySelectorAll('#regPwRules li').forEach(li=>{
+    const ok = rules[li.dataset.rule];
+    li.classList.toggle('ok', !!ok);
+    li.classList.toggle('bad', !ok);
+    li.querySelector('.chk').textContent = ok ? '✓' : '✕';
+  });
+
+  const box = document.getElementById('regPwStrength');
+  const label = document.getElementById('regPwLabel');
+  box.className = 'pw-strength';
+  if(p.length === 0){ label.textContent = 'Enter a password'; return; }
+  if(p.length > PW_MAX){ box.classList.add('toolong'); label.textContent = 'Too long — will be rejected'; return; }
+  const score = [rules.len, rules.case, rules.num].filter(Boolean).length;
+  if(score <= 1){ box.classList.add('weak'); label.textContent = 'Weak'; }
+  else if(score === 2){ box.classList.add('medium'); label.textContent = 'Medium'; }
+  else{ box.classList.add('strong'); label.textContent = 'Strong'; }
+}
+
+function autoUsername(fullName){
+  const parts = fullName.trim().toLowerCase().split(/\s+/);
+  if(parts.length < 2) return parts[0] || 'user';
+  return parts[0][0] + '.' + parts[parts.length-1];
+}
+
+function doLogin(){
+  const uField = document.getElementById('loginUser');
+  const pField = document.getElementById('loginPass');
+  const u = uField.value.trim();
+  const p = pField.value; // do NOT trim — length rule must reflect what was typed
+  clearFieldError('signinErr', ['loginUserField','loginPassField']);
+
+  if(!u || !p){
+    showFieldError('signinErr','signinErrText','Please enter a username and password.', [!u?'loginUserField':null, !p?'loginPassField':null].filter(Boolean));
+    return;
+  }
+  if(p.length > PW_MAX){
+    showFieldError('signinErr','signinErrText', `Password is too long (${p.length} characters). Passwords can be at most ${PW_MAX} characters — please re-check and try again.`, ['loginPassField']);
+    const db = loadDB(); logEvent(db, 'login_blocked_length', u, `Rejected: ${p.length} chars exceeds max ${PW_MAX}`);
+    return;
+  }
+  if(p.length < PW_MIN){
+    showFieldError('signinErr','signinErrText', `Password is too short. Minimum ${PW_MIN} characters required.`, ['loginPassField']);
+    return;
+  }
+
+  const db = loadDB();
+  const user = findUser(db, u);
+  if(!user || decodePw(user.password) !== p){
+    showFieldError('signinErr','signinErrText','Username or password is incorrect. Please try again.', ['loginUserField','loginPassField']);
+    logEvent(db, 'login_failed', u, 'Invalid credentials');
+    return;
+  }
+
+  logEvent(db, 'login_success', u, `Signed in as ${user.role}`);
+  enterApp(user.role, user.username, user.name);
+}
+
+function quickLogin(role){
+  const map = {
+    "Farmer":"j.mukamana", "Cooperative Manager":"p.habimana",
+    "Trader / Buyer":"c.iradukunda", "Management (Board)":"a.kalisa",
+    "System Administrator":"a.nkusi", "District Staff":"e.ndayisaba",
+    "Cooperative Staff":"d.uwamahoro"
+  };
+  document.getElementById('loginUser').value = map[role];
+  document.getElementById('loginPass').value = "harvest2026";
+  document.getElementById('loginRole').value = role;
+  onLoginPassInput();
+  doLogin();
+}
+
+function doRegister(){
+  const name = document.getElementById('regName').value.trim();
+  const phone = document.getElementById('regPhone').value.trim();
+  const sector = document.getElementById('regSector').value;
+  const role = document.querySelector('#regRoleGrid .role-chip.sel').dataset.role;
+  const pass = document.getElementById('regPass').value;
+  clearFieldError('registerErr', []);
+
+  if(!name || !phone){
+    showFieldError('registerErr','registerErrText','Please enter your full name and phone number.', []);
+    return;
+  }
+  if(pass.length > PW_MAX){
+    showFieldError('registerErr','registerErrText', `Password is too long (${pass.length} characters). Please use at most ${PW_MAX} characters.`, []);
+    document.getElementById('regPass').closest('.field').classList.add('shake');
+    setTimeout(()=>document.getElementById('regPass').closest('.field').classList.remove('shake'),400);
+    return;
+  }
+  if(pass.length < PW_MIN || !/[a-z]/.test(pass) || !/[A-Z]/.test(pass) || !/[0-9]/.test(pass)){
+    showFieldError('registerErr','registerErrText', 'Password must be 6–20 characters and include upper case, lower case and a number.', []);
+    return;
+  }
+
+  const db = loadDB();
+  let username = autoUsername(name);
+  let n = 1;
+  while(findUser(db, username)){ username = autoUsername(name) + n; n++; }
+
+  db.users.push({ username, name, role, sector, phone, password: encodePw(pass), createdAt: new Date().toISOString(), demo:false });
+  logEvent(db, 'register', username, `New ${role} account created (${sector})`);
+  saveDB(db);
+  refreshDbCount();
+
+  enterApp(role, username, name);
+}
+
+function enterGuest(){
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('guestScreen').style.display='block';
+  document.getElementById('appShell').style.display='none';
+  setTimeout(()=>drawLineChart('guestChart', trend, "#D89B3C", 280, 500), 30);
+}
+function backToAuth(tab){
+  document.getElementById('guestScreen').style.display='none';
+  showAuthTab(tab);
+}
+let currentUsername = null;
+let currentRole = null;
+const DEFAULT_DASH_STATS = { avgprice:"RWF 412/kg", forecast:"RWF 438/kg", markets:"12", accuracy:"0.87" };
+
+function enterApp(role, uname, fullName){
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('guestScreen').style.display='none';
+  document.getElementById('appShell').style.display='block';
+  document.getElementById('roleBadge').textContent = role;
+  const displayName = fullName || (uname.includes('.') ? uname.split('.').map(s=>s[0]?.toUpperCase()+s.slice(1)).join(' ') : uname);
+  document.getElementById('unameDisplay').textContent = displayName;
+  document.getElementById('avInit').textContent = displayName.split(/[\s.]/).map(s=>s[0]||"").join("").toUpperCase().slice(0,2) || "U";
+  document.getElementById('insightText').innerHTML = insightFor(role);
+  currentUsername = uname;
+  currentRole = role;
+  buildNav(role);
+  applyDashboardStats(uname);
+  renderNotifications(uname, role);
+  drawAll();
+}
+
+/* Apply per-user dashboard number overrides set by a System Administrator,
+   falling back to the system default figures when none are set. */
+function applyDashboardStats(username){
+  const db = loadDB();
+  const ov = db.dashboardOverrides[username] || {};
+  const s = Object.assign({}, DEFAULT_DASH_STATS, ov);
+  document.getElementById('statAvgPriceVal').textContent = s.avgprice;
+  document.getElementById('statForecastVal').textContent = s.forecast;
+  document.getElementById('statMarketsVal').textContent = s.markets;
+  document.getElementById('statAccuracyVal').textContent = s.accuracy;
+}
+
+/* ============================================================
+   SMART PDF REPORT — available to every signed-in user.
+   Pulls the user's own dashboard numbers, sign-in identity, the
+   current AI market insight, and the recent submissions table
+   the user is already looking at, and packages it as a PDF.
+   ============================================================ */
+function downloadSmartReport(){
+  const btn = document.getElementById('reportBtn');
+  if(typeof window.jspdf === 'undefined'){
+    alert('The report tool is still loading — please wait a second and try again.');
+    return;
+  }
+  if(!currentUsername){ alert('Please sign in to download your smart report.'); return; }
+  if(btn){ btn.disabled = true; btn.textContent = '⏳ Preparing…'; }
+
+  try{
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit:'pt', format:'a4' });
+    const pageW = doc.internal.pageSize.getWidth();
+    const margin = 44;
+    let y = 0;
+
+    const db = loadDB();
+    const user = findUser(db, currentUsername) || { name: currentUsername, role: currentRole, sector: '—' };
+    const ov = db.dashboardOverrides[currentUsername] || {};
+    const stats = Object.assign({}, DEFAULT_DASH_STATS, ov);
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+    const timeStr = now.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+
+    const GOLD = [216,155,60], INK = [36,30,15], MUTED = [120,110,90], GREEN = [91,174,114];
+
+    // Header banner
+    doc.setFillColor(...GOLD);
+    doc.rect(0, 0, pageW, 78, 'F');
+    doc.setTextColor(36,26,8);
+    doc.setFont('helvetica','bold'); doc.setFontSize(18);
+    doc.text('Ejo Hazaza — Smart Potato Price Prediction', margin, 33);
+    doc.setFont('helvetica','normal'); doc.setFontSize(10.5);
+    doc.text('AI-Generated Market Report · Musanze District, Rwanda', margin, 50);
+    doc.setFontSize(9);
+    doc.text(`Generated ${dateStr} at ${timeStr}`, margin, 65);
+    y = 100;
+
+    // Recipient block
+    doc.setTextColor(...INK);
+    doc.setFont('helvetica','bold'); doc.setFontSize(12);
+    doc.text('Prepared for', margin, y); y += 16;
+    doc.setFont('helvetica','normal'); doc.setFontSize(10.5);
+    doc.setTextColor(...MUTED);
+    doc.text(`${user.name}  ·  ${user.role}  ·  ${user.sector || '—'} sector  ·  username: ${user.username || currentUsername}`, margin, y);
+    y += 26;
+
+    // Section divider
+    function sectionTitle(t){
+      doc.setDrawColor(...GOLD); doc.setLineWidth(1.2);
+      doc.line(margin, y, pageW - margin, y); y += 16;
+      doc.setTextColor(...INK); doc.setFont('helvetica','bold'); doc.setFontSize(12.5);
+      doc.text(t, margin, y); y += 14;
+    }
+
+    // AI insight
+    sectionTitle('AI Market Insight');
+    doc.setFont('helvetica','normal'); doc.setFontSize(10.5); doc.setTextColor(60,52,34);
+    const insightRaw = (document.getElementById('insightText')?.innerText || insightFor(user.role) || '').trim();
+    const insightLines = doc.splitTextToSize(insightRaw, pageW - margin*2);
+    doc.text(insightLines, margin, y);
+    y += insightLines.length * 13 + 16;
+
+    // Dashboard snapshot
+    sectionTitle('Your Dashboard Snapshot');
+    const cards = [
+      ['Current Avg. Price', stats.avgprice],
+      ['7-Day Forecast', stats.forecast],
+      ['Active Markets Tracked', stats.markets],
+      ['Model Accuracy (R²)', stats.accuracy]
+    ];
+    const colW = (pageW - margin*2) / 2;
+    cards.forEach((c,i)=>{
+      const cx = margin + (i % 2) * colW;
+      const cy = y + Math.floor(i/2) * 40;
+      doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(...MUTED);
+      doc.text(c[0], cx, cy);
+      doc.setFont('helvetica','bold'); doc.setFontSize(13); doc.setTextColor(...INK);
+      doc.text(String(c[1]), cx, cy + 15);
+    });
+    y += Math.ceil(cards.length/2) * 40 + 14;
+
+    // 30-day trend summary
+    sectionTitle('30-Day Price Trend Summary');
+    const tMin = Math.min(...trend), tMax = Math.max(...trend), tAvg = Math.round(trend.reduce((a,b)=>a+b,0)/trend.length), tLast = trend[trend.length-1];
+    doc.setFont('helvetica','normal'); doc.setFontSize(10.5); doc.setTextColor(60,52,34);
+    doc.text(`Latest: RWF ${tLast}/kg   ·   30-day range: RWF ${tMin}–${tMax}/kg   ·   30-day average: RWF ${tAvg}/kg`, margin, y);
+    y += 24;
+
+    // Recent market records (from what's currently rendered)
+    sectionTitle('Recent Market Records');
+    const rows = Array.from(document.querySelectorAll('#recentTable tr')).slice(0,6).map(tr =>
+      Array.from(tr.children).map(td => td.innerText.trim())
+    );
+    const headers = ['Date','Sector','Variety','Price (RWF/kg)','Source','Trend'];
+    const colWidths = [66,80,64,86,84,90];
+    let rowY = y;
+    doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(...INK);
+    let cx = margin;
+    headers.forEach((h,i)=>{ doc.text(h, cx, rowY); cx += colWidths[i]; });
+    rowY += 6;
+    doc.setDrawColor(200,190,165); doc.setLineWidth(0.6);
+    doc.line(margin, rowY, margin + colWidths.reduce((a,b)=>a+b,0), rowY);
+    rowY += 12;
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.8); doc.setTextColor(60,52,34);
+    rows.forEach(r=>{
+      cx = margin;
+      r.forEach((cell,i)=>{ doc.text(cell.slice(0,16), cx, rowY); cx += colWidths[i] || 60; });
+      rowY += 15;
+    });
+    y = rowY + 12;
+
+    // Footer
+    const pageH = doc.internal.pageSize.getHeight();
+    doc.setDrawColor(...GOLD); doc.setLineWidth(0.8);
+    doc.line(margin, pageH - 46, pageW - margin, pageH - 46);
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.3); doc.setTextColor(...MUTED);
+    doc.text('Ejo Hazaza Smart Potato Price Prediction System · Final Year Project · University of Kigali · Musanze District Case Study', margin, pageH - 32);
+    doc.text('This report is auto-generated from live prototype data for demonstration purposes.', margin, pageH - 20);
+
+    const fname = `Smart-Report_${(user.username||currentUsername)}_${now.toISOString().slice(0,10)}.pdf`;
+    doc.save(fname);
+
+    const db2 = loadDB();
+    logEvent(db2, 'report_downloaded', currentUsername, `Smart PDF report generated for ${user.role}`);
+  } catch(e){
+    console.error(e);
+    alert('Something went wrong generating the report. Please try again.');
+  } finally {
+    if(btn){ btn.disabled = false; btn.textContent = '📄 Smart Report (PDF)'; }
+  }
+}
+
+/* ============ ADMIN: USER MANAGEMENT ============ */
+function renderAdminTable(){
+  const tbody = document.getElementById('adminTable');
+  if(!tbody) return; // not on this view yet
+  const db = loadDB();
+  let rows = "";
+  db.users.forEach(u=>{
+    const hasOverride = !!db.dashboardOverrides[u.username];
+    const isSelf = u.username === currentUsername;
+    rows += `<tr>
+      <td class="mono">${u.username}</td>
+      <td>${u.name}</td>
+      <td>${u.role}</td>
+      <td>${u.sector}</td>
+      <td><span class="tag up">Active</span>${isSelf?' <span class="tag default">You</span>':''}</td>
+      <td><span class="tag ${hasOverride?'custom':'default'}">${hasOverride?'Customized':'Default'}</span></td>
+      <td>
+        <button class="small ghost2" onclick="editUserDashboard('${u.username}')">Edit Dashboard</button>
+        <button class="small danger" ${isSelf?'disabled title="You cannot remove your own account while signed in"':''} onclick="removeUser('${u.username}')">Remove</button>
+      </td>
+    </tr>`;
+  });
+  tbody.innerHTML = rows || `<tr><td colspan="7" style="color:var(--muted2);">No users in the database.</td></tr>`;
+}
+
+let editingDashUser = null;
+function editUserDashboard(username){
+  const db = loadDB();
+  const user = findUser(db, username);
+  if(!user) return;
+  editingDashUser = username;
+  const ov = db.dashboardOverrides[username] || {};
+  const s = Object.assign({}, DEFAULT_DASH_STATS, ov);
+  document.getElementById('editDashSub').textContent = `Setting dashboard figures for ${user.name} (${user.username})`;
+  document.getElementById('ed_avgprice').value = s.avgprice;
+  document.getElementById('ed_forecast').value = s.forecast;
+  document.getElementById('ed_markets').value = s.markets;
+  document.getElementById('ed_accuracy').value = s.accuracy;
+  document.getElementById('editDashModal').classList.add('show');
+}
+function closeEditDashModal(){
+  document.getElementById('editDashModal').classList.remove('show');
+  editingDashUser = null;
+}
+function saveEditDashModal(){
+  if(!editingDashUser) return;
+  const db = loadDB();
+  db.dashboardOverrides[editingDashUser] = {
+    avgprice: document.getElementById('ed_avgprice').value.trim() || DEFAULT_DASH_STATS.avgprice,
+    forecast: document.getElementById('ed_forecast').value.trim() || DEFAULT_DASH_STATS.forecast,
+    markets: document.getElementById('ed_markets').value.trim() || DEFAULT_DASH_STATS.markets,
+    accuracy: document.getElementById('ed_accuracy').value.trim() || DEFAULT_DASH_STATS.accuracy
+  };
+  logEvent(db, 'dashboard_edit', editingDashUser, `Dashboard numbers customized by admin ${currentUsername || 'unknown'}`);
+  saveDB(db);
+  renderAdminTable();
+  if(editingDashUser === currentUsername) applyDashboardStats(currentUsername); // reflect live if admin edited their own view
+  closeEditDashModal();
+}
+function resetDashOverride(){
+  if(!editingDashUser) return;
+  const db = loadDB();
+  delete db.dashboardOverrides[editingDashUser];
+  logEvent(db, 'dashboard_reset', editingDashUser, `Dashboard numbers reset to default by admin ${currentUsername || 'unknown'}`);
+  saveDB(db);
+  renderAdminTable();
+  if(editingDashUser === currentUsername) applyDashboardStats(currentUsername);
+  closeEditDashModal();
+}
+function removeUser(username){
+  const db = loadDB();
+  const user = findUser(db, username);
+  if(!user) return;
+  if(username === currentUsername){
+    alert("You can't remove your own account while signed in.");
+    return;
+  }
+  if(user.role === 'System Administrator'){
+    const otherAdmins = db.users.filter(u=>u.role==='System Administrator' && u.username!==username);
+    if(otherAdmins.length === 0){
+      alert("This is the only System Administrator account — removing it is blocked so the system doesn't lose all admin access.");
+      return;
+    }
+  }
+  if(!confirm(`Remove ${user.name} (${user.username})? This deletes their account and dashboard settings permanently.`)) return;
+  db.users = db.users.filter(u=>u.username !== username);
+  delete db.dashboardOverrides[username];
+  logEvent(db, 'user_removed', username, `Account removed by admin ${currentUsername || 'unknown'}`);
+  saveDB(db);
+  renderAdminTable();
+  refreshDbCount();
+}
+function doLogout(){
+  document.getElementById('appShell').style.display='none';
+  currentUsername = null;
+  currentRole = null;
+  showAuthTab('signin');
+}
+/* ============================================================
+   NOTIFICATION BELL — general market alerts + notifications
+   personalized to the signed-in user, pulled from the same
+   database log used for the admin activity records.
+   ============================================================ */
+const NOTIF_READ_KEY = 'potato_notif_last_read_v1';
+
+function baseNotifs(role){
+  const items = [
+    { ic:'📈', title:'Kinigi sector price rose 6.2% today', t:'SMS sent to 214 farmers · 2h ago', at: Date.now()-2*3600000 },
+    { ic:'🌧️', title:'Heavy rain forecast in Shingiro, Fri–Sun', t:'Advisory pushed · 5h ago', at: Date.now()-5*3600000 }
+  ];
+  if(role === 'Cooperative Manager'){
+    items.push({ ic:'✅', title:'3 new farmer submissions await review', t:'Cooperative queue · 6h ago', at: Date.now()-6*3600000 });
+  }
+  if(role === 'System Administrator'){
+    items.push({ ic:'🛠️', title:'2 records flagged in the latest outlier check', t:'Data integrity job · 6h ago', at: Date.now()-6*3600000 });
+  }
+  return items;
+}
+
+function personalNotifs(username){
+  const db = loadDB();
+  return db.loginLogs
+    .filter(l => l.username === username && ['dashboard_edit','dashboard_reset','register'].includes(l.type))
+    .slice(0,6)
+    .map(l=>{
+      const map = {
+        dashboard_edit: { ic:'📊', title:'Your dashboard figures were updated by an administrator' },
+        dashboard_reset:{ ic:'♻️', title:'Your dashboard figures were reset to default' },
+        register:       { ic:'👋', title:'Welcome — your account was created successfully' }
+      };
+      const m = map[l.type];
+      return { ic:m.ic, title:m.title, t: timeAgo(l.at), at: new Date(l.at).getTime() };
+    });
+}
+
+function timeAgo(iso){
+  const diffMs = Date.now() - new Date(iso).getTime();
+  const mins = Math.round(diffMs/60000);
+  if(mins < 1) return 'just now';
+  if(mins < 60) return `${mins}m ago`;
+  const hrs = Math.round(mins/60);
+  if(hrs < 24) return `${hrs}h ago`;
+  return `${Math.round(hrs/24)}d ago`;
+}
+
+function renderNotifications(username, role){
+  const all = [...baseNotifs(role), ...personalNotifs(username)].sort((a,b)=>b.at-a.at);
+  const list = document.getElementById('bellList');
+  if(list){
+    list.innerHTML = all.length ? all.map(n=>
+      `<div class="bm-item"><span class="ic">${n.ic}</span><div><div>${n.title}</div><div class="t">${n.t}</div></div></div>`
+    ).join('') : `<div class="bm-empty">You're all caught up — no new notifications.</div>`;
+  }
+  let lastRead = {};
+  try{ lastRead = JSON.parse(localStorage.getItem(NOTIF_READ_KEY)) || {}; }catch(e){}
+  const lastReadAt = lastRead[username] || 0;
+  const hasUnread = all.some(n => n.at > lastReadAt);
+  const dot = document.getElementById('bellDot');
+  if(dot) dot.classList.toggle('hide', !hasUnread);
+}
+
+function markAllNotifsRead(){
+  if(!currentUsername) return;
+  let lastRead = {};
+  try{ lastRead = JSON.parse(localStorage.getItem(NOTIF_READ_KEY)) || {}; }catch(e){}
+  lastRead[currentUsername] = Date.now();
+  localStorage.setItem(NOTIF_READ_KEY, JSON.stringify(lastRead));
+  const dot = document.getElementById('bellDot');
+  if(dot) dot.classList.add('hide');
+}
+
+function toggleBell(){
+  document.getElementById('bellMenu').classList.toggle('show');
+  document.getElementById('userMenu').classList.remove('show');
+  if(document.getElementById('bellMenu').classList.contains('show')) markAllNotifsRead();
+}
+function toggleUserMenu(){
+  document.getElementById('userMenu').classList.toggle('show');
+  document.getElementById('bellMenu').classList.remove('show');
+}
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.bell-wrap')) document.getElementById('bellMenu').classList.remove('show');
+  if(!e.target.closest('.user-menu-wrap')) document.getElementById('userMenu').classList.remove('show');
+});
+
+function insightFor(role){
+  const map = {
+    "Farmer":"<b>Kinigi</b> prices are trending up. Expect a further 4–7% rise over the next 10 days as regional supply tightens — consider holding a short-cycle harvest a little longer if storage allows.",
+    "Cooperative Manager":"3 farmer submissions are pending review, and one outlier price flag needs attention before this batch is added to the shared dataset.",
+    "Cooperative Staff":"3 farmer submissions are pending review by your cooperative. You can verify member data and prepare it for your manager's approval.",
+    "Trader / Buyer":"<b>Nyange</b> shows the strongest 7-day forecast rise. Prioritising purchase volume there could improve margins versus <b>Musanze Town</b>, which is trending flat.",
+    "District Staff":"2 sectors have forecasted prices due for review this week. Published forecasts directly inform cooperative and trader decisions district-wide.",
+    "Management (Board)":"District-wide model accuracy remains stable at R² 0.87. Adoption grew 12 active users this week, concentrated in Shingiro and Gataraga.",
+    "System Administrator":"All systems nominal — 99.4% uptime over 30 days. One data-integrity flag (price outlier) awaits manual review."
+  };
+  return map[role] || map["Farmer"];
+}
+
+/* ============ NAV ============ */
+const NAV = [
+  {id:"dashboard", label:"Dashboard", icon:"📊", roles:["Farmer","Cooperative Manager","Cooperative Staff","Trader / Buyer","District Staff","Management (Board)","System Administrator"]},
+  {id:"predict", label:"Price Prediction", icon:"🔮", roles:["Farmer","Trader / Buyer"]},
+  {id:"market", label:"Market Data", icon:"📈", roles:["Farmer","Trader / Buyer","Cooperative Manager","Cooperative Staff","District Staff","System Administrator"]},
+  {id:"forecastmgmt", label:"Forecast Management", icon:"✏️", roles:["District Staff"]},
+  {id:"alerts", label:"Price Alerts", icon:"📡", roles:["Farmer","Trader / Buyer","Cooperative Manager","Cooperative Staff"]},
+  {id:"forum", label:"Community Forum", icon:"💬", roles:["Farmer","Cooperative Manager","Cooperative Staff"]},
+  {id:"submissions", label:"Farmer Submissions", icon:"✅", roles:["Cooperative Manager","Cooperative Staff"]},
+  {id:"logistics", label:"Purchase Planning", icon:"🚚", roles:["Trader / Buyer"]},
+  {id:"analytics", label:"Analytics & Reports", icon:"🧾", roles:["Management (Board)","District Staff"]},
+  {id:"performance", label:"System Performance", icon:"⚙️", roles:["Management (Board)"]},
+  {id:"admin", label:"Administration", icon:"🛠️", roles:["System Administrator"]},
+  {id:"settings", label:"Profile & Settings", icon:"👤", roles:["Farmer","Cooperative Manager","Cooperative Staff","Trader / Buyer","District Staff","Management (Board)","System Administrator"]},
+];
+const TITLES = {
+  dashboard:["Dashboard","Overview of potato market conditions across Musanze sectors"],
+  predict:["Price Prediction","Generate a machine-learning based price forecast"],
+  market:["Market Data","Historical potato price records across Musanze District"],
+  forecastmgmt:["Forecast Management","Edit and publish the 7-day price forecast for each sector"],
+  alerts:["Price Alerts","Manage SMS and USSD price movement notifications"],
+  forum:["Community Forum","Farmer questions and cooperative responses"],
+  submissions:["Farmer Submissions","Review and approve member-submitted price data"],
+  logistics:["Purchase Planning","Plan purchases and transport logistics"],
+  analytics:["Analytics & Reports","Model performance and market volatility analysis"],
+  performance:["System Performance","Board-level system and adoption indicators"],
+  admin:["Administration","User and system data management"],
+  settings:["Profile & Settings","Manage your account and notification preferences"],
+};
+function buildNav(role){
+  const nav = document.getElementById('navList');
+  nav.innerHTML = "";
+  const items = NAV.filter(n => n.roles.includes(role));
+  let first = true;
+  items.forEach(n=>{
+    if(n.id === 'settings'){
+      const lbl = document.createElement('div'); lbl.className='grp-label'; lbl.textContent='Account';
+      nav.appendChild(lbl);
+    }
+    const a = document.createElement('a');
+    a.dataset.view = n.id;
+    a.innerHTML = `<span class="icon">${n.icon}</span><span class="lbl-text">${n.label}</span>`;
+    if (first){ a.classList.add('active'); first = false; }
+    a.addEventListener('click', ()=>selectView(n.id));
+    nav.appendChild(a);
+  });
+  selectView(items[0].id);
+}
+function selectView(id){
+  document.querySelectorAll('nav a').forEach(x=>x.classList.toggle('active', x.dataset.view===id));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  document.getElementById('pageTitle').textContent = TITLES[id][0];
+  document.getElementById('pageSub').textContent = TITLES[id][1];
+}
+
+/* ============ DATA + CHARTS ============ */
+const sectors = ["Kinigi","Musanze Town","Nyange","Shingiro","Gataraga"];
+const varieties = ["Kinigi","Kirundo","Mabuye","Kigega"];
+function rnd(a,b){return Math.round(a+Math.random()*(b-a));}
+function trendData(){ let base=380, data=[]; for(let i=29;i>=0;i--){ base += rnd(-8,10); base = Math.max(300,Math.min(480,base)); data.push(base);} return data; }
+const trend = trendData();
+
+function drawLineChart(id, data, color, min, max){
+  const c=document.getElementById(id); if(!c) return; const ctx=c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  const padL=42,padB=24,padT=10,w=c.width-padL-10,h=c.height-padT-padB;
+  ctx.strokeStyle="rgba(244,239,228,.08)"; ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){ const y=padT+h-i*h/4; ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(padL+w,y);ctx.stroke();
+    ctx.fillStyle="#7d735c";ctx.font="10px Inter,sans-serif"; ctx.fillText(Math.round(min+(max-min)*i/4), 4, y+3); }
+  ctx.beginPath();
+  data.forEach((v,i)=>{ const x=padL+ i*w/(data.length-1); const y=padT+h - (v-min)/(max-min)*h; if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+  ctx.strokeStyle=color; ctx.lineWidth=2.4; ctx.lineJoin="round"; ctx.stroke();
+  ctx.lineTo(padL+w,padT+h); ctx.lineTo(padL,padT+h); ctx.closePath();
+  ctx.fillStyle=color+"22"; ctx.fill();
+}
+function drawBarChart(id, labels, data, color){
+  const c=document.getElementById(id); if(!c) return; const ctx=c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  const padL=34,padB=40,padT=10,w=c.width-padL-10,h=c.height-padT-padB;
+  const max=Math.max(...data)*1.15; const bw=w/data.length*0.55;
+  data.forEach((v,i)=>{ const x=padL + i*w/data.length + (w/data.length-bw)/2; const bh = (v/max)*h;
+    ctx.fillStyle=color; ctx.fillRect(x, padT+h-bh, bw, bh);
+    ctx.fillStyle="#a69b85"; ctx.font="9.5px Inter,sans-serif"; ctx.textAlign="center"; ctx.fillText(labels[i], x+bw/2, padT+h+14);
+    ctx.fillStyle="#f4efe4"; ctx.font="10px Inter,sans-serif"; ctx.fillText(v, x+bw/2, padT+h-bh-5); });
+  ctx.textAlign="left";
+}
+
+function renderForecastMgmt(){
+  const el = document.getElementById('forecastMgmtTable');
+  if(!el) return;
+  const db = loadDB();
+  let rows = "";
+  sectors.forEach(s=>{
+    const val = db.forecastOverrides[s] || rnd(370,460);
+    const inputId = 'fc_' + s.replace(/\s+/g,'_');
+    rows += `<tr><td>${s}</td><td><input class="f mono" style="max-width:160px;" id="${inputId}" value="${val}"></td><td><button class="small" id="${inputId}_btn" onclick="saveForecastPrice('${s}')">Save</button></td></tr>`;
+  });
+  el.innerHTML = rows;
+}
+function saveForecastPrice(sector){
+  const inputId = 'fc_' + sector.replace(/\s+/g,'_');
+  const input = document.getElementById(inputId);
+  const val = input.value.trim();
+  if(!val || isNaN(Number(val))){ alert('Enter a valid numeric forecast price.'); return; }
+  const db = loadDB();
+  db.forecastOverrides[sector] = val;
+  logEvent(db, 'forecast_edit', currentUsername, `Updated ${sector} 7-day forecast to RWF ${val}/kg`);
+  saveDB(db);
+  const btn = document.getElementById(inputId + '_btn');
+  const old = btn.textContent;
+  btn.textContent = 'Saved ✓';
+  setTimeout(()=>{ btn.textContent = old; }, 1400);
+}
+
+function drawAll(){
+  drawLineChart('trendChart', trend, "#D89B3C", 280, 500);
+  drawBarChart('sectorChart', sectors.map(s=>s.split(' ')[0]), sectors.map(()=>rnd(370,450)), "#D89B3C");
+  drawBarChart('featChart', ["Season","Rainfall","Supply","Fuel","Demand"], [32,24,19,14,11], "#5BAE72");
+  drawBarChart('volChart', ["Feb","Mar","Apr","May","Jun","Jul"], [22,31,19,44,38,27], "#D89B3C");
+
+  let rows="";
+  for(let i=0;i<6;i++){ const s=sectors[rnd(0,sectors.length-1)], v=varieties[rnd(0,varieties.length-1)];
+    const price=rnd(360,460); const up = Math.random()>0.4;
+    rows += `<tr><td>2026-08-${String(10-i).padStart(2,'0')}</td><td>${s}</td><td>${v}</td><td class="mono">${price}</td><td>${["Cooperative","Trader App","Field Officer"][rnd(0,2)]}</td><td><span class="tag ${up?'up':'down'}">${up?'▲ rising':'▼ falling'}</span></td></tr>`; }
+  document.getElementById('recentTable').innerHTML = rows;
+
+  let mrows="";
+  for(let i=0;i<10;i++){ const s=sectors[rnd(0,sectors.length-1)], v=varieties[rnd(0,varieties.length-1)];
+    mrows += `<tr><td>2026-0${rnd(6,8)}-${String(rnd(1,28)).padStart(2,'0')}</td><td>${s}</td><td>${v}</td><td class="mono">${rnd(300,480)}</td><td>${rnd(8,60)}</td><td>${["Sunny","Light rain","Heavy rain","Overcast"][rnd(0,3)]}</td></tr>`; }
+  document.getElementById('marketTable').innerHTML = mrows;
+
+  let arows="";
+  for(let i=1;i<=6;i++){ const pred=rnd(370,450), actual=pred+rnd(-18,18);
+    arows += `<tr><td>Cycle ${i}</td><td class="mono">${pred}</td><td class="mono">${actual}</td><td class="mono">${Math.abs(pred-actual)}</td></tr>`; }
+  document.getElementById('accTable').innerHTML = arows;
+
+  renderAdminTable();
+
+  let subrows=""; const farmerNames=["T. Nshimiyimana","V. Uwase","D. Habyarimana","S. Mukashema"];
+  farmerNames.forEach((n,i)=>{ const status = i===0?"pending":"approved";
+    subrows += `<tr><td>2026-08-${String(9-i).padStart(2,'0')}</td><td>${n}</td><td>${sectors[i]}</td><td>${varieties[i%4]}</td><td class="mono">${rnd(370,450)}</td><td><span class="tag ${status==='pending'?'pending':'up'}">${status}</span></td><td>${status==='pending'?'<button class="small">Approve</button><button class="small reject">Reject</button>':'—'}</td></tr>`; });
+  document.getElementById('submissionsTable').innerHTML = subrows;
+
+  let logrows=""; const _fcDb = loadDB(); sectors.forEach(s=>{ const fc = _fcDb.forecastOverrides[s] || rnd(370,460); logrows += `<tr><td>${s}</td><td class="mono">RWF ${fc}/kg</td><td>${rnd(8,40)} tonnes</td><td>${["Good road access","Moderate transport cost","Consider shared truck"][rnd(0,2)]}</td></tr>`; });
+  document.getElementById('logisticsTable').innerHTML = logrows;
+
+  renderForecastMgmt();
+
+  let alertrows=""; const msgs=[
+    ["Kinigi","Price rose 6.2% to RWF 412/kg","SMS"],["Shingiro","Heavy rain advisory — possible transport delays","SMS"],
+    ["Gataraga","Price forecast update: RWF 405/kg expected Fri","USSD"],["Nyange","New cooperative announcement posted","SMS"],
+    ["Musanze Town","Price dropped 3.1% to RWF 388/kg","SMS"]];
+  msgs.forEach((m,i)=>{ alertrows += `<tr><td>2026-08-${String(11-i).padStart(2,'0')}</td><td>${m[0]}</td><td>${m[1]}</td><td>${m[2]}</td><td><span class="tag up">Delivered</span></td></tr>`; });
+  document.getElementById('alertsTable').innerHTML = alertrows;
+
+  renderForum();
+}
+
+const forumSeed = [
+  {q:"Prices dropped fast last week in Kinigi. Should we hold our harvest a bit longer before selling?", by:"Farmer — T. Nshimiyimana", a:"Based on the current forecast, prices are expected to recover by about 6% over the next two weeks. Holding for 10–14 days if storage allows is reasonable.", answered:true, ansBy:"Cooperative Manager — J. Mukamana"},
+  {q:"Is the Kirundo variety expected to fetch a better price than Kinigi variety this month in Shingiro?", by:"Farmer — V. Uwase", a:"", answered:false},
+];
+function renderForum(){
+  const el = document.getElementById('forumPosts'); el.innerHTML = "";
+  forumSeed.forEach(p=>{
+    const div = document.createElement('div'); div.className = "forum-post";
+    div.innerHTML = `<div class="q">${p.q}</div><div class="meta">Posted by ${p.by}</div>` +
+      (p.answered ? `<div class="a">${p.a}<br><span style="font-size:10.5px;color:#7d735c;">— ${p.ansBy}</span></div>`
+                  : `<div class="a pending">Awaiting response from cooperative staff…</div>`);
+    el.appendChild(div);
+  });
+}
+function postForum(){
+  const val = document.getElementById('forumInput').value.trim();
+  if(!val) return;
+  forumSeed.unshift({q:val, by:"Farmer — you", a:"", answered:false});
+  document.getElementById('forumInput').value = "";
+  renderForum();
+}
+
+function runPrediction(){
+  const sector=document.getElementById('p_sector').value;
+  const variety=document.getElementById('p_variety').value;
+  const base = 380 + sectors.indexOf(sector)*6 + varieties.indexOf(variety)*4;
+  const pred = base + rnd(-10,30);
+  document.getElementById('predBig').textContent = "RWF "+pred+"/kg";
+  document.getElementById('predConf').textContent = "Confidence interval: RWF "+(pred-22)+" – "+(pred+22)+"/kg  (≈91% model confidence)";
+  document.getElementById('predictResult').classList.add('show');
+  document.getElementById('b1').style.width = rnd(40,85)+'%';
+  document.getElementById('b2').style.width = rnd(50,90)+'%';
+  document.getElementById('b3').style.width = rnd(30,70)+'%';
+  document.getElementById('b4').style.width = rnd(20,55)+'%';
+}
+
+/* ============ AI ASSISTANT WIDGET ============ */
+function toggleAi(){ document.getElementById('aiPanel').classList.toggle('show'); }
+function aiBotReply(text){
+  const body = document.getElementById('aiBody');
+  const d = document.createElement('div'); d.className='ai-msg bot'; d.textContent = text;
+  body.appendChild(d); body.scrollTop = body.scrollHeight;
+}
+function aiUserMsg(text){
+  const body = document.getElementById('aiBody');
+  const d = document.createElement('div'); d.className='ai-msg user'; d.textContent = text;
+  body.appendChild(d); body.scrollTop = body.scrollHeight;
+}
+function aiAnswer(q){
+  const s = q.toLowerCase();
+  if(s.includes('rise') || s.includes('rose') || s.includes('why')) return "Prices rose mainly due to lower supply volume this week combined with steady demand from Musanze Town traders — rainfall was also 15% below seasonal average, delaying some harvests.";
+  if(s.includes('sell') || s.includes('best time')) return "For Kinigi variety, the model forecasts a further rise over the next 10 days. If your storage conditions allow, waiting 1–2 weeks may fetch a better price — but check the confidence interval on the Price Prediction page first.";
+  if(s.includes('accura') || s.includes('model')) return "The current ensemble model (Random Forest + LSTM) has an R² of 0.87 and an RMSE of about 28.4 RWF/kg on held-out test data, evaluated across the last 6 prediction cycles.";
+  if(s.includes('rain') || s.includes('weather')) return "Rainfall is one of the top predictive features — heavier rain generally delays harvest and transport, which tends to push short-term prices up.";
+  if(s.includes('alert') || s.includes('sms')) return "You can manage SMS/USSD alerts from the Price Alerts page — set a % move threshold and choose SMS, USSD, or both.";
+  return "I can help with price trends, forecasts, weather effects, and how the model works. Try asking about a specific sector, like \"How is Nyange trending?\"";
+}
+function aiAsk(text){ aiUserMsg(text); setTimeout(()=>aiBotReply(aiAnswer(text)), 400); }
+function aiSend(){
+  const inp = document.getElementById('aiInput'); const val = inp.value.trim();
+  if(!val) return; inp.value=''; aiAsk(val);
+}
+
+/* ============ LIVE DATE & TIME (TOPBAR) ============ */
+function pad2(n){ return String(n).padStart(2,'0'); }
+function updateTbDateTime(){
+  const dateEl = document.getElementById('tbDateStr');
+  const timeEl = document.getElementById('tbTimeStr');
+  if(!dateEl || !timeEl) return;
+  const now = new Date();
+  dateEl.textContent = `${pad2(now.getDate())}-${pad2(now.getMonth()+1)}-${now.getFullYear()}`;
+  timeEl.textContent = now.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+}
+
+/* ============ INIT ============ */
+(function initAuth(){
+  loadDB();
+  refreshDbCount();
+  onLoginPassInput();
+  onRegPassInput();
+  updateTbDateTime();
+  setInterval(updateTbDateTime, 1000);
+})();
+</script>
+</body>
+</html>
